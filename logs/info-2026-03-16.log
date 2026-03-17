@@ -1,0 +1,9 @@
+2026-03-16 19:03:13.381 INFO  [restartedMain] com.ecopoint.EcopointApplication - Starting EcopointApplication using Java 22.0.2 with PID 3824 (C:\Users\FMSP\Documents\Idea Projects\ecopoint\target\classes started by FMSP in C:\Users\FMSP\Documents\Idea Projects\ecopoint)
+2026-03-16 19:03:13.382 INFO  [restartedMain] com.ecopoint.EcopointApplication - No active profile set, falling back to 1 default profile: "default"
+2026-03-16 19:03:14.891 INFO  [restartedMain] com.ecopoint.EcopointApplication - Started EcopointApplication in 1.615 seconds (process running for 81.865)
+2026-03-16 19:03:16.586 INFO  [main] c.ecopoint.EcopointApplicationTests - Starting EcopointApplicationTests using Java 17.0.12 with PID 13292 (started by FMSP in C:\Users\FMSP\Documents\Idea Projects\ecopoint)
+2026-03-16 19:03:16.609 INFO  [main] c.ecopoint.EcopointApplicationTests - No active profile set, falling back to 1 default profile: "default"
+2026-03-16 19:03:26.441 INFO  [main] c.ecopoint.EcopointApplicationTests - Started EcopointApplicationTests in 10.541 seconds (process running for 13.006)
+2026-03-16 19:04:42.357 INFO  [http-nio-8081-exec-9] com.ecopoint.config.ApiKeyFilter - API key validada para uri=/api/badges metodo=GET
+2026-03-16 19:04:42.857 INFO  [http-nio-8081-exec-9] c.e.service.impl.BadgeServiceImpl - Insignias disponibles obtenidas con exito. total=3
+2026-03-16 19:04:42.857 INFO  [http-nio-8081-exec-9] c.e.controller.BadgeController - Insignias disponibles consultadas con exito. total=3

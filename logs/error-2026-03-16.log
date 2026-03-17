@@ -1,0 +1,1 @@
+2026-03-16 19:03:45.309 ERROR [http-nio-8081-exec-7] com.ecopoint.config.ApiKeyFilter - API key invalida para uri=/api/badges metodo=GET origen=0:0:0:0:0:0:0:1

@@ -13,6 +13,7 @@ import com.ecopoint.repository.StudentBadgeRepository;
 import com.ecopoint.repository.StudentRepository;
 import com.ecopoint.service.StudentService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class StudentServiceImpl implements StudentService {
     private final StudentRepository studentRepository;
     private final StudentBadgeRepository studentBadgeRepository;
@@ -32,8 +34,12 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public StudentProfileDTO getStudentProfile(String identification) {
+        log.info("Consultando perfil de estudiante. identificacion={}", identification);
         Student student = studentRepository.findByIdentification(identification)
-                .orElseThrow(() -> new IllegalArgumentException("Student not found"));
+                .orElseThrow(() -> {
+                    log.error("No se encontro estudiante con identificacion={}", identification);
+                    return new IllegalArgumentException("Student not found");
+                });
 
         List<StudentBadge> studentBadges = studentBadgeRepository.findByStudent(student);
 
@@ -48,7 +54,7 @@ public class StudentServiceImpl implements StudentService {
 
         NextBadgeProgressDTO nextBadgeProgress = buildNextBadgeProgress(student);
 
-        return StudentProfileDTO.builder()
+        StudentProfileDTO profileDTO = StudentProfileDTO.builder()
                 .name(student.getName())
                 .identification(student.getIdentification())
                 .major(student.getMajor())
@@ -57,16 +63,21 @@ public class StudentServiceImpl implements StudentService {
                 .badges(badges)
                 .nextBadgeProgress(nextBadgeProgress)
                 .build();
+
+        log.info("Perfil obtenido con exito. identificacion={} puntos={} botellas={} badges={}",
+                identification, profileDTO.getTotalPoints(), profileDTO.getTotalBottles(), badges.size());
+        return profileDTO;
     }
 
     @Override
     public List<StudentRankingDTO> getTopRanking() {
+        log.info("Consultando ranking de estudiantes");
 
         int topLimit = ecoPointProperties.getRanking().getTopLimit();
 
         List<Student> students = studentRepository.findTopRankingStudents(PageRequest.of(0, topLimit));
 
-        return students.stream()
+        List<StudentRankingDTO> ranking = students.stream()
                 .map(student -> StudentRankingDTO.builder()
                         .name(student.getName())
                         .identification(student.getIdentification())
@@ -75,6 +86,9 @@ public class StudentServiceImpl implements StudentService {
                         .totalBottles(student.getTotalBottles())
                         .build())
                 .collect(Collectors.toList());
+
+        log.info("Ranking obtenido con exito. limite={} total={}", topLimit, ranking.size());
+        return ranking;
     }
 
     private NextBadgeProgressDTO buildNextBadgeProgress(Student student) {
@@ -85,6 +99,7 @@ public class StudentServiceImpl implements StudentService {
                 );
 
         if (!optionalNextBadge.isPresent()) {
+            log.info("El estudiante identificacion={} no tiene siguiente insignia activa", student.getIdentification());
             return null;
         }
 
@@ -102,7 +117,7 @@ public class StudentServiceImpl implements StudentService {
             }
         }
 
-        return NextBadgeProgressDTO.builder()
+        NextBadgeProgressDTO progressDTO = NextBadgeProgressDTO.builder()
                 .code(nextBadge.getCode())
                 .name(nextBadge.getName())
                 .description(nextBadge.getDescription())
@@ -112,6 +127,10 @@ public class StudentServiceImpl implements StudentService {
                 .progressPercentage(progressPercentage)
                 .imageBase64(nextBadge.getImageBase64())
                 .build();
+
+        log.info("Progreso de siguiente insignia calculado. identificacion={} badge={} progreso={}%%",
+                student.getIdentification(), nextBadge.getCode(), progressPercentage);
+        return progressDTO;
     }
 
 }
